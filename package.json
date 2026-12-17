@@ -1,0 +1,17 @@
+{
+  "name": "tooldesk",
+  "version": "1.0.0",
+  "description": "ToolDesk Light-Mode digital tools storefront, reseller backend, and admin dashboard",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

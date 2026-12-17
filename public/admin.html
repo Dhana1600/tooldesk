@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ToolDesk Admin Dashboard</title>
+  <style>
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-surface: #ffffff;
+      --border-subtle: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 10px 26px -12px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    .container { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .navbar-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: #ffffff; border: 1px solid var(--border-subtle); color: var(--text-primary); }
+    .btn-secondary:hover:not(:disabled) { background: #f1f5f9; border-color: #cbd5e1; }
+    .btn-danger { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Login Card */
+    .login-wrap {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+    }
+    .login-card h1 { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
+    .login-card p { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 20px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+    .form-control {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font: inherit;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+    .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+
+    .alert {
+      display: none;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+    }
+    .alert.error { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .alert.success { display: block; background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+
+    /* Dashboard Main */
+    .dashboard { display: none; padding: 28px 0 60px; }
+    .dashboard.active { display: block; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .stat-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.45rem; font-weight: 800; margin-top: 4px; color: var(--text-primary); }
+    .stat-sub { font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+    }
+    .tab-btn:hover { background: #f1f5f9; color: var(--text-primary); }
+    .tab-btn.active { background: var(--accent); color: #ffffff; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .panel-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .card h2 { font-size: 1.12rem; font-weight: 800; margin-bottom: 4px; }
+    .card-desc { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 18px; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+    }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+    .balance-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .balance-amount { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+
+    /* Toolbar & Tables */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .table-toolbar .form-control { width: auto; min-width: 220px; flex: 1; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+    th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 700; background: #f8fafc; }
+    tr:hover td { background: #f8fafc; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .pill-green { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .pill-gray { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+    .pill-yellow { background: #fefce8; color: #854d0e; border: 1px solid #fde047; }
+    .pill-red { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .pill-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+    .inline-price-group { display: flex; align-items: center; gap: 6px; }
+    .inline-price-input { width: 84px; padding: 5px 8px; font-size: 0.82rem; }
+    .inline-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pagination-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .panel-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-icon">TD</span>
+        <span>ToolDesk Admin</span>
+      </a>
+      <div class="nav-actions">
+        <a href="/" class="btn btn-secondary">Back to Storefront</a>
+        <button id="signOutBtn" class="btn btn-danger" type="button" style="display: none;">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login Screen -->
+  <section id="loginSection" class="login-wrap">
+    <div class="login-card">
+      <h1>Admin Sign In</h1>
+      <p>Enter your <code>ADMIN_SYNC_KEY</code> to manage markup settings, catalog visibility, and orders.</p>
+      <div id="loginAlert" class="alert error"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="adminKeyInput">Admin Key</label>
+          <input id="adminKeyInput" class="form-control" type="password" placeholder="Enter ADMIN_SYNC_KEY" required />
+        </div>
+        <button id="loginBtn" class="btn btn-primary" type="submit" style="width: 100%;">Unlock Dashboard</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <main id="dashboardSection" class="dashboard">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Catalog</div>
+          <div id="statTotal" class="stat-value">0</div>
+          <div id="statHidden" class="stat-sub">0 hidden</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Visible &amp; In Stock</div>
+          <div id="statInStock" class="stat-value">0</div>
+          <div id="statVisible" class="stat-sub">0 visible</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Orders</div>
+          <div id="statOrders" class="stat-value">0</div>
+          <div id="statPending" class="stat-sub">0 pending</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Fulfilled Orders</div>
+          <div id="statFulfilled" class="stat-value">0</div>
+          <div class="stat-sub">Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Canboso Wallet</div>
+          <div id="statBalance" class="stat-value">—</div>
+          <div id="statMarkup" class="stat-sub">Markup: 20%</div>
+        </div>
+      </div>
+
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="settingsTab">Settings &amp; Sync</button>
+        <button class="tab-btn" type="button" data-tab="catalogTab">Catalog Manager</button>
+        <button class="tab-btn" type="button" data-tab="ordersTab">Orders</button>
+      </div>
+
+      <!-- Tab 1: Settings & Sync -->
+      <section id="settingsTab" class="tab-panel active">
+        <div class="panel-grid">
+          <div class="card">
+            <h2>Reseller Pricing &amp; Automation Settings</h2>
+            <p class="card-desc">Changes persist in <code>data/settings.json</code> across server restarts.</p>
+            <div id="settingsAlert" class="alert"></div>
+
+            <form id="settingsForm">
+              <div class="form-group">
+                <label for="markupInput">Markup Percentage (%)</label>
+                <input id="markupInput" class="form-control" type="number" step="0.1" min="0" required />
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <strong style="font-size: 0.92rem;">Auto-Purchase Enabled</strong>
+                  <div style="font-size: 0.8rem; color: var(--text-secondary);">Automatically purchase from Canboso on new orders</div>
+                </div>
+                <input id="autoPurchaseInput" type="checkbox" />
+              </div>
+
+              <div class="form-group">
+                <label for="maxAmountInput">Auto-Purchase Max Amount (USD)</label>
+                <input id="maxAmountInput" class="form-control" type="number" step="0.01" min="0" required />
+              </div>
+
+              <div class="form-group">
+                <label for="syncIntervalInput">Supplier Sync Interval (Minutes, min 5)</label>
+                <input id="syncIntervalInput" class="form-control" type="number" min="5" required />
+              </div>
+
+              <button id="saveSettingsBtn" class="btn btn-primary" type="submit">Save Settings</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Canboso Supplier Sync</h2>
+            <p class="card-desc">Inspect your supplier wallet balance and trigger an immediate product refresh.</p>
+            <div id="syncAlert" class="alert"></div>
+
+            <div class="balance-box">
+              <div class="stat-label">Wallet Balance</div>
+              <div id="walletDetailValue" class="balance-amount">—</div>
+              <div id="walletDetailSub" style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px;">
+                Checking supplier status...
+              </div>
+            </div>
+
+            <div style="display: grid; gap: 10px;">
+              <button id="syncNowBtn" class="btn btn-primary" type="button">Sync Canboso Catalog Now</button>
+              <button id="refreshOverviewBtn" class="btn btn-secondary" type="button">Refresh Balance &amp; Stats</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Catalog Manager -->
+      <section id="catalogTab" class="tab-panel">
+        <div class="card">
+          <h2>Catalog Manager</h2>
+          <p class="card-desc">Search all synced products, toggle storefront visibility or Featured status, and set custom price overrides.</p>
+          <div id="catalogAlert" class="alert"></div>
+
+          <div class="table-toolbar">
+            <input id="adminCatalogSearch" class="form-control" type="search" placeholder="Search by product name, ID, or category..." />
+            <select id="adminVisibilityFilter" class="form-control" style="max-width: 170px;">
+              <option value="all">All Products</option>
+              <option value="visible">Visible Only</option>
+              <option value="hidden">Hidden Only</option>
+            </select>
+            <label class="btn btn-secondary" style="gap: 8px;">
+              <input id="adminInStockOnly" type="checkbox" />
+              <span>In Stock</span>
+            </label>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Supplier</th>
+                  <th>Sell Price</th>
+                  <th>Custom Override</th>
+                  <th>Custom Image (.jpg)</th>
+                  <th>Stock</th>
+                  <th>Visibility</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="catalogTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination-row">
+            <span id="adminCatalogPageInfo">Page 1</span>
+            <div style="display: flex; gap: 8px;">
+              <button id="adminPrevPage" class="btn btn-secondary btn-sm" type="button">Previous</button>
+              <button id="adminNextPage" class="btn btn-secondary btn-sm" type="button">Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Orders -->
+      <section id="ordersTab" class="tab-panel">
+        <div class="card">
+          <h2>Orders</h2>
+          <p class="card-desc">View customer orders saved in <code>data/orders.json</code> and update fulfillment statuses.</p>
+          <div id="ordersAlert" class="alert"></div>
+
+          <div class="table-toolbar">
+            <input id="ordersSearchInput" class="form-control" type="search" placeholder="Filter by Order ID, tool, or buyer..." />
+            <select id="ordersStatusFilter" class="form-control" style="max-width: 190px;">
+              <option value="ALL">All Statuses</option>
+              <option value="PENDING">PENDING</option>
+              <option value="NOTIFIED">NOTIFIED</option>
+              <option value="QUEUED">QUEUED</option>
+              <option value="FULFILLED">FULFILLED</option>
+              <option value="SUPPLIER_FAILED">SUPPLIER_FAILED</option>
+              <option value="CANCELLED">CANCELLED</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Tool &amp; Price</th>
+                  <th>Buyer &amp; Contact</th>
+                  <th>Status</th>
+                  <th>Admin Note</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'tooldesk_admin_key';
+
+      const loginSection = document.getElementById('loginSection');
+      const dashboardSection = document.getElementById('dashboardSection');
+      const signOutBtn = document.getElementById('signOutBtn');
+      const loginForm = document.getElementById('loginForm');
+      const adminKeyInput = document.getElementById('adminKeyInput');
+      const loginAlert = document.getElementById('loginAlert');
+
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      // Overview & Settings elements
+      const settingsForm = document.getElementById('settingsForm');
+      const markupInput = document.getElementById('markupInput');
+      const autoPurchaseInput = document.getElementById('autoPurchaseInput');
+      const maxAmountInput = document.getElementById('maxAmountInput');
+      const syncIntervalInput = document.getElementById('syncIntervalInput');
+      const settingsAlert = document.getElementById('settingsAlert');
+      const syncAlert = document.getElementById('syncAlert');
+      const syncNowBtn = document.getElementById('syncNowBtn');
+      const refreshOverviewBtn = document.getElementById('refreshOverviewBtn');
+
+      // Catalog Manager elements
+      const catalogAlert = document.getElementById('catalogAlert');
+      const adminCatalogSearch = document.getElementById('adminCatalogSearch');
+      const adminVisibilityFilter = document.getElementById('adminVisibilityFilter');
+      const adminInStockOnly = document.getElementById('adminInStockOnly');
+      const catalogTableBody = document.getElementById('catalogTableBody');
+      const adminCatalogPageInfo = document.getElementById('adminCatalogPageInfo');
+      const adminPrevPage = document.getElementById('adminPrevPage');
+      const adminNextPage = document.getElementById('adminNextPage');
+
+      // Orders elements
+      const ordersAlert = document.getElementById('ordersAlert');
+      const ordersSearchInput = document.getElementById('ordersSearchInput');
+      const ordersStatusFilter = document.getElementById('ordersStatusFilter');
+      const ordersTableBody = document.getElementById('ordersTableBody');
+
+      let adminKey = sessionStorage.getItem(STORAGE_KEY) || '';
+      let catalogPage = 1;
+      let catalogTotalPages = 1;
+      let allOrders = [];
+      let catalogSearchTimer = null;
+
+      function showAlert(el, type, msg) {
+        el.className = `alert ${type}`;
+        el.textContent = msg;
+      }
+
+      function clearAlert(el) {
+        el.className = 'alert';
+        el.textContent = '';
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = String(str ?? '');
+        return div.innerHTML;
+      }
+
+      async function adminFetch(url, options = {}) {
+        const response = await fetch(url, {
+          ...options,
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-sync-key': adminKey,
+            ...(options.headers || {})
+          }
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          signOut('Session expired or invalid Admin Key.');
+          throw new Error(data.error || 'Unauthorized');
+        }
+        if (!response.ok || data.ok === false) {
+          throw new Error(data.error || `Request failed (${response.status})`);
+        }
+        return data;
+      }
+
+      function signOut(message) {
+        adminKey = '';
+        sessionStorage.removeItem(STORAGE_KEY);
+        dashboardSection.classList.remove('active');
+        signOutBtn.style.display = 'none';
+        loginSection.style.display = 'flex';
+        adminKeyInput.value = '';
+        if (message) showAlert(loginAlert, 'error', message);
+      }
+
+      signOutBtn.addEventListener('click', () => signOut('Signed out.'));
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabButtons.forEach((b) => b.classList.remove('active'));
+          tabPanels.forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      function extractBalanceText(balanceObj) {
+        if (!balanceObj) return '—';
+        if (typeof balanceObj === 'number') return `$${balanceObj.toFixed(2)}`;
+        const val =
+          balanceObj.balance ??
+          balanceObj.amount ??
+          (balanceObj.wallet && balanceObj.wallet.balance) ??
+          (balanceObj.data && balanceObj.data.balance);
+        const currency = balanceObj.currency || (balanceObj.wallet && balanceObj.wallet.currency) || 'USD';
+        if (val !== undefined && val !== null && Number.isFinite(Number(val))) {
+          return `${Number(val).toFixed(2)} ${currency}`;
+        }
+        return JSON.stringify(balanceObj).slice(0, 40);
+      }
+
+      async function loadOverview() {
+        const data = await adminFetch('/api/admin/overview');
+        const { settings, stats, balance, balanceError, supplierConfigured, orders } = data;
+
+        document.getElementById('statTotal').textContent = stats.totalProducts;
+        document.getElementById('statHidden').textContent = `${stats.hiddenProducts} hidden`;
+        document.getElementById('statInStock').textContent = stats.inStockProducts;
+        document.getElementById('statVisible').textContent = `${stats.visibleProducts} visible`;
+        document.getElementById('statOrders').textContent = stats.totalOrders;
+        document.getElementById('statPending').textContent = `${stats.pendingOrders} pending`;
+        document.getElementById('statFulfilled').textContent = stats.fulfilledOrders;
+        document.getElementById('statMarkup').textContent = `Markup: ${settings.markupPercent}%`;
+
+        const balText = supplierConfigured ? extractBalanceText(balance) : 'Not configured';
+        document.getElementById('statBalance').textContent = balText;
+        document.getElementById('walletDetailValue').textContent = balText;
+        document.getElementById('walletDetailSub').textContent = balanceError
+          ? `Supplier warning: ${balanceError}`
+          : supplierConfigured
+            ? `Auto-purchase: ${settings.autoPurchaseEnabled ? `ON (cap $${settings.autoPurchaseMaxAmount})` : 'OFF'}`
+            : 'Set SUPPLIER_API_KEY in .env to enable wallet checks.';
+
+        markupInput.value = settings.markupPercent;
+        autoPurchaseInput.checked = Boolean(settings.autoPurchaseEnabled);
+        maxAmountInput.value = settings.autoPurchaseMaxAmount;
+        syncIntervalInput.value = settings.supplierSyncIntervalMinutes;
+
+        allOrders = Array.isArray(orders) ? orders : [];
+        renderOrdersTable();
+      }
+
+      async function loadAdminCatalog() {
+        const params = new URLSearchParams({
+          page: String(catalogPage),
+          limit: '15',
+          visibility: adminVisibilityFilter.value
+        });
+        if (adminCatalogSearch.value.trim()) params.set('q', adminCatalogSearch.value.trim());
+        if (adminInStockOnly.checked) params.set('inStock', 'true');
+
+        const data = await adminFetch(`/api/admin/products?${params.toString()}`);
+        const { products, pagination } = data;
+        catalogTotalPages = pagination.totalPages || 1;
+        catalogPage = pagination.page || 1;
+        adminCatalogPageInfo.textContent = `Page ${catalogPage} of ${catalogTotalPages} (${pagination.total} items)`;
+        adminPrevPage.disabled = catalogPage <= 1;
+        adminNextPage.disabled = catalogPage >= catalogTotalPages;
+
+        catalogTableBody.innerHTML = '';
+        products.forEach((p) => {
+          const tr = document.createElement('tr');
+          const customVal = p.customSellPrice !== null && p.customSellPrice !== undefined ? p.customSellPrice : '';
+          const customImgVal = p.customImage || '';
+          tr.innerHTML = `
+            <td>
+              <div style="font-weight: 700;">${escapeHtml(p.name)}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(p.id)}</div>
+            </td>
+            <td><span class="pill pill-gray">${escapeHtml(p.category)}</span></td>
+            <td>$${Number(p.supplierPrice).toFixed(2)}</td>
+            <td style="font-weight: 700; color: var(--accent);">$${Number(p.sellPrice).toFixed(2)}</td>
+            <td>
+              <div class="inline-price-group">
+                <input class="form-control inline-price-input" type="number" step="0.01" min="0" placeholder="Auto" value="${escapeHtml(customVal)}" />
+                <button class="btn btn-secondary btn-sm save-price-btn" type="button">Save</button>
+              </div>
+            </td>
+            <td>
+              <div style="display: grid; gap: 6px;">
+                <div class="inline-price-group">
+                  <input class="form-control inline-image-input" type="text" placeholder="/images/..." value="${escapeHtml(customImgVal)}" style="width: 140px; padding: 5px 8px; font-size: 0.8rem;" />
+                  <button class="btn btn-secondary btn-sm save-image-btn" type="button">Save</button>
+                </div>
+                <div class="inline-price-group">
+                  <input class="form-control inline-download-url-input" type="url" placeholder="https://... image URL" style="width: 140px; padding: 5px 8px; font-size: 0.8rem;" />
+                  <button class="btn btn-primary btn-sm download-image-btn" type="button">Download .jpg</button>
+                </div>
+              </div>
+            </td>
+            <td>${p.inStock ? `<span class="pill pill-green">${p.stock}</span>` : `<span class="pill pill-gray">0</span>`}</td>
+            <td>${p.hidden ? `<span class="pill pill-red">Hidden</span>` : `<span class="pill pill-green">Visible</span>`}</td>
+            <td>
+              <div class="inline-actions">
+                <button class="btn btn-secondary btn-sm toggle-hide-btn" type="button">${p.hidden ? 'Show' : 'Hide'}</button>
+                <button class="btn ${p.featured ? 'btn-primary' : 'btn-secondary'} btn-sm toggle-feat-btn" type="button">${p.featured ? 'Featured' : 'Feature'}</button>
+              </div>
+            </td>
+          `;
+
+          const priceInput = tr.querySelector('.inline-price-input');
+          tr.querySelector('.save-price-btn').addEventListener('click', async () => {
+            try {
+              clearAlert(catalogAlert);
+              const val = priceInput.value.trim();
+              await adminFetch(`/api/admin/products/${encodeURIComponent(p.id)}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ customSellPrice: val === '' ? null : Number(val) })
+              });
+              showAlert(catalogAlert, 'success', `Updated price override for "${p.name}".`);
+              loadAdminCatalog();
+            } catch (err) {
+              showAlert(catalogAlert, 'error', err.message);
+            }
+          });
+
+          const imageInput = tr.querySelector('.inline-image-input');
+          tr.querySelector('.save-image-btn').addEventListener('click', async () => {
+            try {
+              clearAlert(catalogAlert);
+              const val = imageInput.value.trim();
+              await adminFetch(`/api/admin/products/${encodeURIComponent(p.id)}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ customImage: val === '' ? null : val })
+              });
+              showAlert(catalogAlert, 'success', `Updated custom image for "${p.name}".`);
+              loadAdminCatalog();
+            } catch (err) {
+              showAlert(catalogAlert, 'error', err.message);
+            }
+          });
+
+          const downloadUrlInput = tr.querySelector('.inline-download-url-input');
+          const downloadImageBtn = tr.querySelector('.download-image-btn');
+          downloadImageBtn.addEventListener('click', async () => {
+            const urlVal = downloadUrlInput.value.trim();
+            if (!urlVal) {
+              showAlert(catalogAlert, 'error', 'Paste an http(s):// image URL to download.');
+              return;
+            }
+            try {
+              clearAlert(catalogAlert);
+              downloadImageBtn.disabled = true;
+              downloadImageBtn.textContent = 'Downloading...';
+              const res = await adminFetch(`/api/admin/products/${encodeURIComponent(p.id)}/download-image`, {
+                method: 'POST',
+                body: JSON.stringify({ imageUrl: urlVal })
+              });
+              imageInput.value = res.imagePath;
+              downloadUrlInput.value = '';
+              showAlert(catalogAlert, 'success', `Downloaded ${res.imagePath} (${res.bytes} bytes) and linked to "${p.name}".`);
+              loadAdminCatalog();
+            } catch (err) {
+              showAlert(catalogAlert, 'error', err.message);
+            } finally {
+              downloadImageBtn.disabled = false;
+              downloadImageBtn.textContent = 'Download .jpg';
+            }
+          });
+
+          tr.querySelector('.toggle-hide-btn').addEventListener('click', async () => {
+            try {
+              clearAlert(catalogAlert);
+              await adminFetch(`/api/admin/products/${encodeURIComponent(p.id)}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ hidden: !p.hidden })
+              });
+              await Promise.all([loadAdminCatalog(), loadOverview()]);
+            } catch (err) {
+              showAlert(catalogAlert, 'error', err.message);
+            }
+          });
+
+          tr.querySelector('.toggle-feat-btn').addEventListener('click', async () => {
+            try {
+              clearAlert(catalogAlert);
+              await adminFetch(`/api/admin/products/${encodeURIComponent(p.id)}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ featured: !p.featured })
+              });
+              loadAdminCatalog();
+            } catch (err) {
+              showAlert(catalogAlert, 'error', err.message);
+            }
+          });
+
+          catalogTableBody.appendChild(tr);
+        });
+      }
+
+      function statusPillClass(status) {
+        const up = String(status || '').toUpperCase();
+        if (up === 'FULFILLED') return 'pill-green';
+        if (up === 'SUPPLIER_FAILED' || up === 'CANCELLED') return 'pill-red';
+        if (up === 'NOTIFIED') return 'pill-blue';
+        return 'pill-yellow';
+      }
+
+      function renderOrdersTable() {
+        const q = ordersSearchInput.value.trim().toLowerCase();
+        const stFilter = ordersStatusFilter.value;
+
+        const filtered = allOrders.filter((o) => {
+          if (stFilter !== 'ALL' && String(o.status).toUpperCase() !== stFilter) return false;
+          if (q) {
+            const hay = `${o.orderId} ${o.toolName} ${o.buyerName} ${o.buyerContact}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        ordersTableBody.innerHTML = '';
+        if (filtered.length === 0) {
+          ordersTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">No orders match the current filter.</td></tr>';
+          return;
+        }
+
+        const statuses = ['PENDING', 'NOTIFIED', 'QUEUED', 'FULFILLED', 'SUPPLIER_FAILED', 'CANCELLED'];
+        filtered.forEach((o) => {
+          const tr = document.createElement('tr');
+          const curStatus = String(o.status || 'PENDING').toUpperCase();
+          const optionsHtml = statuses
+            .map((st) => `<option value="${st}"${st === curStatus ? ' selected' : ''}>${st}</option>`)
+            .join('');
+
+          tr.innerHTML = `
+            <td>
+              <div style="font-weight:700;font-family:monospace;">${escapeHtml(o.orderId)}</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(o.createdAt)}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;">${escapeHtml(o.toolName)}</div>
+              <div style="font-size:0.8rem;color:var(--accent);font-weight:700;">$${Number(o.sellPrice || 0).toFixed(2)}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(o.buyerName)}</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">${escapeHtml(o.buyerContact)}</div>
+            </td>
+            <td>
+              <span class="pill ${statusPillClass(curStatus)}">${escapeHtml(curStatus)}</span>
+              <div style="margin-top:6px;">
+                <select class="form-control order-status-select" style="padding:5px 8px;font-size:0.8rem;">${optionsHtml}</select>
+              </div>
+            </td>
+            <td>
+              <input class="form-control order-note-input" type="text" placeholder="Optional note..." value="${escapeHtml(o.adminNote || '')}" style="padding:6px 8px;font-size:0.82rem;min-width:160px;" />
+            </td>
+            <td>
+              <button class="btn btn-primary btn-sm update-order-btn" type="button">Update</button>
+            </td>
+          `;
+
+          const statusSel = tr.querySelector('.order-status-select');
+          const noteInput = tr.querySelector('.order-note-input');
+          tr.querySelector('.update-order-btn').addEventListener('click', async () => {
+            try {
+              clearAlert(ordersAlert);
+              await adminFetch(`/api/admin/orders/${encodeURIComponent(o.orderId)}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ status: statusSel.value, adminNote: noteInput.value.trim() })
+              });
+              showAlert(ordersAlert, 'success', `Updated order ${o.orderId} to ${statusSel.value}.`);
+              await loadOverview();
+            } catch (err) {
+              showAlert(ordersAlert, 'error', err.message);
+            }
+          });
+
+          ordersTableBody.appendChild(tr);
+        });
+      }
+
+      async function enterDashboard() {
+        await Promise.all([loadOverview(), loadAdminCatalog()]);
+        loginSection.style.display = 'none';
+        dashboardSection.classList.add('active');
+        signOutBtn.style.display = 'inline-flex';
+      }
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAlert(loginAlert);
+        adminKey = adminKeyInput.value.trim();
+        try {
+          await enterDashboard();
+          sessionStorage.setItem(STORAGE_KEY, adminKey);
+        } catch (err) {
+          showAlert(loginAlert, 'error', err.message || 'Invalid admin key.');
+        }
+      });
+
+      settingsForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAlert(settingsAlert);
+        try {
+          await adminFetch('/api/admin/settings', {
+            method: 'PUT',
+            body: JSON.stringify({
+              markupPercent: Number(markupInput.value),
+              autoPurchaseEnabled: autoPurchaseInput.checked,
+              autoPurchaseMaxAmount: Number(maxAmountInput.value),
+              supplierSyncIntervalMinutes: Number(syncIntervalInput.value)
+            })
+          });
+          showAlert(settingsAlert, 'success', 'Settings saved and persisted to data/settings.json.');
+          await Promise.all([loadOverview(), loadAdminCatalog()]);
+        } catch (err) {
+          showAlert(settingsAlert, 'error', err.message);
+        }
+      });
+
+      syncNowBtn.addEventListener('click', async () => {
+        clearAlert(syncAlert);
+        syncNowBtn.disabled = true;
+        syncNowBtn.textContent = 'Syncing Canboso...';
+        try {
+          const res = await adminFetch('/api/admin/sync', { method: 'POST' });
+          showAlert(syncAlert, 'success', `Synced ${res.count} products at ${res.syncedAt}.`);
+          await Promise.all([loadOverview(), loadAdminCatalog()]);
+        } catch (err) {
+          showAlert(syncAlert, 'error', err.message);
+        } finally {
+          syncNowBtn.disabled = false;
+          syncNowBtn.textContent = 'Sync Canboso Catalog Now';
+        }
+      });
+
+      refreshOverviewBtn.addEventListener('click', async () => {
+        clearAlert(syncAlert);
+        try {
+          await loadOverview();
+          showAlert(syncAlert, 'success', 'Overview & wallet balance refreshed.');
+        } catch (err) {
+          showAlert(syncAlert, 'error', err.message);
+        }
+      });
+
+      adminCatalogSearch.addEventListener('input', () => {
+        clearTimeout(catalogSearchTimer);
+        catalogSearchTimer = setTimeout(() => {
+          catalogPage = 1;
+          loadAdminCatalog();
+        }, 200);
+      });
+      adminVisibilityFilter.addEventListener('change', () => { catalogPage = 1; loadAdminCatalog(); });
+      adminInStockOnly.addEventListener('change', () => { catalogPage = 1; loadAdminCatalog(); });
+      adminPrevPage.addEventListener('click', () => { if (catalogPage > 1) { catalogPage -= 1; loadAdminCatalog(); } });
+      adminNextPage.addEventListener('click', () => { if (catalogPage < catalogTotalPages) { catalogPage += 1; loadAdminCatalog(); } });
+
+      ordersSearchInput.addEventListener('input', renderOrdersTable);
+      ordersStatusFilter.addEventListener('change', renderOrdersTable);
+
+      if (adminKey) {
+        enterDashboard().catch(() => signOut());
+      }
+    })();
+  </script>
+</body>
+</html>

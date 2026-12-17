@@ -1,0 +1,6 @@
+{
+  "markupPercent": 20,
+  "autoPurchaseEnabled": false,
+  "autoPurchaseMaxAmount": 50,
+  "supplierSyncIntervalMinutes": 15
+}

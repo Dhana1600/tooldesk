@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ToolDesk — High-Speed Digital Tools &amp; Pro Utilities</title>
+  <style>
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --border-subtle: #e2e8f0;
+      --border-accent: rgba(37, 99, 235, 0.45);
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #3b82f6;
+      --accent-glow: rgba(37, 99, 235, 0.2);
+      --promo-yellow: #facc15;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 10px 26px -12px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --shadow-card-hover: 0 18px 36px -12px rgba(37, 99, 235, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.11), transparent 38%),
+        radial-gradient(circle at 86% 6%, rgba(124, 58, 237, 0.09), transparent 36%),
+        radial-gradient(circle at 50% 24%, rgba(13, 148, 136, 0.06), transparent 42%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* Promo Banner */
+    .promo-banner {
+      background-color: var(--promo-yellow);
+      color: #0f172a;
+      padding: 10px 44px 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      z-index: 50;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+    }
+    .promo-banner.hidden { display: none; }
+    .promo-badge {
+      background-color: #0f172a;
+      color: var(--promo-yellow);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .promo-link { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+    .promo-close {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .promo-close:hover { background-color: rgba(15, 23, 42, 0.1); }
+
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(248, 250, 252, 0.88);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .navbar-inner { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--accent));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+    .nav-links { display: flex; align-items: center; gap: 26px; color: var(--text-secondary); font-size: 0.94rem; font-weight: 500; }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-auth { display: inline-flex; align-items: center; gap: 8px; }
+    .nav-btn {
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .nav-btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .nav-btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+    .nav-cta {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.45);
+      transition: filter 0.2s ease, transform 0.15s ease;
+    }
+    .nav-cta:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    /* Hero */
+    .hero { padding: 64px 0 52px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      color: #1d4ed8;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background-color: var(--accent); box-shadow: 0 0 8px rgba(37, 99, 235, 0.45); }
+    .hero h1 { font-size: clamp(2.1rem, 4.2vw, 3.4rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
+    .hero h1 span {
+      background: linear-gradient(90deg, #2563eb 0%, #6366f1 55%, #0d9488 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-subtitle { color: var(--text-secondary); font-size: 1.05rem; max-width: 560px; margin-bottom: 26px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 30px; }
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 24px -8px var(--accent-glow);
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover { background-color: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .btn-secondary:hover { background-color: #f1f5f9; border-color: #cbd5e1; }
+    .hero-metrics { display: flex; flex-wrap: wrap; gap: 28px; padding-top: 20px; border-top: 1px solid var(--border-subtle); }
+    .metric strong { display: block; font-size: 1.22rem; font-weight: 700; }
+    .metric span { font-size: 0.84rem; color: var(--text-secondary); }
+
+    .hero-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.08), transparent 55%);
+      pointer-events: none;
+    }
+    .panel-topbar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); }
+    .hero-artwork-banner {
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 52%, #f0fdfa 100%);
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      height: 156px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-artwork-caption {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 10px;
+      padding: 6px 11px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .hero-artwork-caption strong { display: block; font-size: 0.82rem; color: #0f172a; line-height: 1.2; }
+    .hero-artwork-caption span { font-size: 0.72rem; color: #475569; }
+    .tool-jpg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+      display: block;
+    }
+    .window-dots { display: flex; gap: 7px; }
+    .window-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .window-dots span:first-child { background: #ef4444; }
+    .window-dots span:nth-child(2) { background: #facc15; }
+    .window-dots span:nth-child(3) { background: #22c55e; }
+    .panel-status { font-size: 0.78rem; font-weight: 600; color: #1d4ed8; background: rgba(37, 99, 235, 0.1); padding: 4px 10px; border-radius: 999px; }
+    .panel-list { display: grid; gap: 10px; }
+    .panel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+    }
+    .panel-row-left { display: flex; align-items: center; gap: 11px; }
+    .panel-mini-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .panel-mini-icon.blue { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .panel-mini-icon.violet { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+    .panel-mini-icon.amber { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .panel-mini-icon.teal { background: linear-gradient(135deg, #0d9488, #06b6d4); }
+    .panel-row-title { font-weight: 600; font-size: 0.92rem; }
+    .panel-row-sub { font-size: 0.78rem; color: var(--text-secondary); }
+    .panel-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #15803d;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      padding: 4px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Catalog Section */
+    .section { padding: 44px 0 72px; }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .section-header h2 { font-size: clamp(1.6rem, 2.8vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .section-header p { color: var(--text-secondary); max-width: 560px; font-size: 0.95rem; }
+    .catalog-count-pill {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      padding: 7px 13px;
+      border-radius: 999px;
+    }
+
+    /* Search & Filter Toolbar */
+    .toolbar-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 22px;
+      display: grid;
+      gap: 14px;
+    }
+    .toolbar-top {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 36px 10px 38px;
+      font: inherit;
+      font-size: 0.93rem;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .search-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .search-clear.visible { display: inline-flex; }
+    .search-clear:hover { background: #e2e8f0; color: var(--text-primary); }
+
+    .stock-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .stock-toggle input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .stock-toggle.active {
+      border-color: rgba(37, 99, 235, 0.45);
+      background: rgba(37, 99, 235, 0.08);
+      color: #1d4ed8;
+    }
+
+    .sort-select {
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .sort-select:focus { outline: none; border-color: var(--accent); }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .filter-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .filter-btn:hover { color: var(--text-primary); border-color: #cbd5e1; background: #f1f5f9; }
+    .filter-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .filter-count {
+      font-size: 0.74rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.07);
+      color: inherit;
+    }
+    .filter-btn.active .filter-count { background: rgba(255, 255, 255, 0.22); }
+
+    /* Active Filter Chips */
+    .active-chips {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .active-chips.visible { display: flex; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(37, 99, 235, 0.08);
+      color: #1d4ed8;
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .chip button { font-size: 0.95rem; line-height: 1; font-weight: 700; color: #1d4ed8; }
+    .clear-all-btn {
+      margin-left: auto;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: underline;
+    }
+    .clear-all-btn:hover { color: var(--text-primary); }
+
+    /* Compact Scannable Tool Cards */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .tool-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow-card-hover);
+    }
+    .tool-thumb {
+      height: 138px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: #f1f5f9;
+    }
+    .tool-thumb.theme-blue { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
+    .tool-thumb.theme-indigo { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); }
+    .tool-thumb.theme-teal { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); }
+    .tool-thumb.theme-amber { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); }
+    .tool-thumb-overlay {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2;
+    }
+    .tool-thumb-fallback {
+      position: absolute;
+      inset: 0;
+      padding: 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tool-thumb.is-fallback .tool-thumb-fallback { display: flex; }
+    .tool-thumb-left { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+    .tool-thumb-art { position: relative; z-index: 1; display: flex; align-items: center; opacity: 0.92; }
+    .details-preview-wrap {
+      height: 148px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+      background: #f1f5f9;
+    }
+    .order-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .order-summary-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+      background: #f1f5f9;
+    }
+    .tool-top-badges { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.2);
+    }
+    .tool-icon.theme-blue { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .tool-icon.theme-indigo { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+    .tool-icon.theme-teal { background: linear-gradient(135deg, #0d9488, #0891b2); }
+    .tool-icon.theme-amber { background: linear-gradient(135deg, #d97706, #ea580c); }
+    .category-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+    .category-pill.cat-remote { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .category-pill.cat-devtools { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+    .category-pill.cat-productivity { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+    .tool-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.08);
+      color: #1d4ed8;
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      white-space: nowrap;
+    }
+    .tool-badge.hot {
+      background: rgba(250, 204, 21, 0.28);
+      color: #854d0e;
+      border-color: rgba(234, 179, 8, 0.45);
+    }
+    .tool-card h3 {
+      font-size: 1.04rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.7em;
+    }
+    .tool-highlights {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .tool-highlights li {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.4;
+    }
+    .tool-highlights li::before { content: "✓"; color: var(--accent); font-weight: 800; flex-shrink: 0; }
+    .tool-highlights li span {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .stock-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .stock-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .stock-badge.in { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .stock-badge.out { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+    .cycle-label { font-size: 0.76rem; color: var(--text-muted); }
+
+    .tool-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .tool-price { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
+    .card-actions { display: flex; align-items: center; gap: 8px; }
+    .details-btn {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      background: #f8fafc;
+      transition: all 0.15s ease;
+    }
+    .details-btn:hover { background: #f1f5f9; color: var(--text-primary); border-color: #cbd5e1; }
+    .buy-btn {
+      background-color: var(--accent);
+      color: #ffffff;
+      padding: 8px 15px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .buy-btn:hover:not(:disabled) { background-color: var(--accent-hover); transform: translateY(-1px); }
+    .buy-btn:disabled { background-color: #e2e8f0; color: #64748b; cursor: not-allowed; }
+
+    /* Empty State & Pagination */
+    .empty-state {
+      grid-column: 1 / -1;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+    }
+    .empty-state h3 { font-size: 1.12rem; margin-bottom: 6px; }
+    .empty-state p { color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 16px; }
+
+    .pagination-bar {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .pagination-info { font-size: 0.88rem; color: var(--text-secondary); font-weight: 500; }
+    .pagination-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .page-btn {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .page-btn:hover:not(:disabled):not(.active) { background: #f1f5f9; border-color: #cbd5e1; }
+    .page-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .page-ellipsis { padding: 0 6px; color: var(--text-muted); font-weight: 600; }
+
+    /* Workflow & Footer */
+    .workflow-section { padding: 0 0 72px; }
+    .workflow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .workflow-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .workflow-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+    .workflow-icon.step-1 { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .workflow-icon.step-2 { background: linear-gradient(135deg, #4f46e5, #8b5cf6); }
+    .workflow-icon.step-3 { background: linear-gradient(135deg, #0d9488, #16a34a); }
+    .workflow-step { color: var(--accent); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 6px; }
+    .workflow-card h3 { font-size: 1.04rem; margin-bottom: 6px; }
+    .workflow-card p { font-size: 0.89rem; color: var(--text-secondary); }
+
+    .footer { border-top: 1px solid var(--border-subtle); background: var(--bg-surface); padding: 26px 0; color: var(--text-muted); font-size: 0.88rem; }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .footer-right { display: flex; align-items: center; gap: 16px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.18);
+      animation: modalIn 0.16s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .modal-header h3 { font-size: 1.2rem; font-weight: 800; }
+    .modal-header p { font-size: 0.85rem; color: var(--text-secondary); margin-top: 3px; }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: #f1f5f9; color: var(--text-primary); }
+
+    .details-body {
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      line-height: 1.6;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-bottom: 18px;
+    }
+
+    .order-summary {
+      background: #f8fafc;
+      border: 1px solid rgba(37, 99, 235, 0.28);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .order-summary-name { font-weight: 700; font-size: 0.96rem; }
+    .order-summary-sub { font-size: 0.78rem; color: var(--text-secondary); }
+    .order-summary-price { font-size: 1.2rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+    .form-control {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 0.94rem;
+    }
+    .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); }
+    textarea.form-control { min-height: 78px; resize: vertical; }
+
+    .modal-status { display: none; padding: 11px 13px; border-radius: var(--radius-sm); font-size: 0.86rem; margin-bottom: 14px; line-height: 1.45; }
+    .modal-status.success { display: block; background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+    .modal-status.error { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+    .modal-actions { display: grid; gap: 10px; margin-top: 6px; }
+    .submit-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .submit-btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .telegram-fallback-btn {
+      width: 100%;
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.28);
+      color: #1d4ed8;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .telegram-fallback-btn:hover { background: rgba(37, 99, 235, 0.14); color: #1e3a8a; }
+
+    /* Auth & My Orders Modals */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+    .auth-tab-btn {
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+    .auth-tab-btn.active {
+      background: #ffffff;
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .orders-list {
+      display: grid;
+      gap: 12px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .order-item-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: grid;
+      gap: 6px;
+    }
+    .order-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .order-id-code { font-family: monospace; font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); }
+    .order-status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .order-status-pill.ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .order-status-pill.warn { background: #fefce8; color: #854d0e; border: 1px solid #fde047; }
+    .order-status-pill.bad { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .order-status-pill.info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .order-item-title { font-weight: 700; font-size: 0.96rem; color: var(--text-primary); }
+    .order-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+    .order-item-price { font-weight: 800; color: var(--accent); font-size: 0.95rem; }
+
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workflow-grid { grid-template-columns: 1fr; }
+      .toolbar-top { grid-template-columns: 1fr 1fr; }
+      .search-box { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero { padding: 42px 0 36px; }
+      .tools-grid { grid-template-columns: 1fr; }
+      .toolbar-top { grid-template-columns: 1fr; }
+      .promo-banner { font-size: 0.82rem; justify-content: flex-start; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Dismissible Yellow Promo Banner -->
+  <div id="promoBanner" class="promo-banner" role="region" aria-label="Promotional offer">
+    <span class="promo-badge">Limited Offer</span>
+    <span>
+      Save 25% on all annual ToolDesk Pro licenses this week — instant Telegram delivery.
+      <a href="#tools" class="promo-link">Browse tools</a>
+    </span>
+    <button id="dismissPromoBtn" class="promo-close" type="button" aria-label="Dismiss promotional banner" title="Dismiss">&times;</button>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <path d="M8 21h8"></path>
+            <path d="M12 17v4"></path>
+          </svg>
+        </span>
+        <span>ToolDesk</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#tools">Digital Tools</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#tools">Pricing</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div id="navAuthArea" class="nav-auth">
+          <button id="openLoginBtn" class="nav-btn" type="button">Log In</button>
+          <button id="openSignupBtn" class="nav-btn nav-btn-primary" type="button">Sign Up</button>
+        </div>
+        <a href="#tools" class="nav-cta">Explore Tools</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Zero-latency remote &amp; desktop utility suite
+          </div>
+          <h1>
+            Precision Digital Tools for <span>Modern Remote Workflows</span>
+          </h1>
+          <p class="hero-subtitle">
+            Upgrade your workstation with DeskIn-grade remote desktop utilities, AI coding seats, screen capture kits, and developer licenses delivered directly via Telegram.
+          </p>
+          <div class="hero-actions">
+            <a href="#tools" class="btn-primary">Browse Digital Tools</a>
+            <a href="#how-it-works" class="btn-secondary">How Delivery Works</a>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric">
+              <strong>&lt; 2 min</strong>
+              <span>Order confirmation</span>
+            </div>
+            <div class="metric">
+              <strong id="heroCatalogCount">500+</strong>
+              <span>Verified digital tools</span>
+            </div>
+            <div class="metric">
+              <strong>24/7</strong>
+              <span>Telegram support</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Featured license overview">
+          <div class="panel-topbar">
+            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="panel-status">ToolDesk Dispatch Ready</span>
+          </div>
+          <div class="hero-artwork-banner">
+            <img
+              class="tool-jpg"
+              src="/images/hero-suite.jpg"
+              alt="ToolDesk remote desktop and cloud utility suite"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/images/tool-default.jpg';}else{this.style.display='none';}"
+            />
+            <div class="hero-artwork-caption">
+              <strong>Instant Digital Delivery Hub</strong>
+              <span>Verified keys, AI seats &amp; remote utilities</span>
+            </div>
+          </div>
+          <div class="panel-list">
+            <div class="panel-row">
+              <div class="panel-row-left">
+                <span class="panel-mini-icon blue" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                </span>
+                <div>
+                  <div class="panel-row-title">DeskPulse Remote Pro</div>
+                  <div class="panel-row-sub">Ultra-low latency remote control</div>
+                </div>
+              </div>
+              <span class="panel-pill">Instant Key</span>
+            </div>
+            <div class="panel-row">
+              <div class="panel-row-left">
+                <span class="panel-mini-icon violet" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                </span>
+                <div>
+                  <div class="panel-row-title">Cursor &amp; AI Pro Credits</div>
+                  <div class="panel-row-sub">API &amp; monthly seat upgrades</div>
+                </div>
+              </div>
+              <span class="panel-pill">Active</span>
+            </div>
+            <div class="panel-row">
+              <div class="panel-row-left">
+                <span class="panel-mini-icon amber" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+                </span>
+                <div>
+                  <div class="panel-row-title">Office 365 &amp; Copilot</div>
+                  <div class="panel-row-sub">Full-warranty workspace licenses</div>
+                </div>
+              </div>
+              <span class="panel-pill">In Stock</span>
+            </div>
+            <div class="panel-row">
+              <div class="panel-row-left">
+                <span class="panel-mini-icon teal" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                <div>
+                  <div class="panel-row-title">TunnelGuard CLI</div>
+                  <div class="panel-row-sub">Zero-config SSH &amp; port forwarding</div>
+                </div>
+              </div>
+              <span class="panel-pill">Verified</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Tools Catalog Section -->
+    <section id="tools" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Digital Tools Catalog</h2>
+            <p>Search, filter by category or stock, and order straight to our 24/7 Telegram desk.</p>
+          </div>
+          <span id="catalogCountPill" class="catalog-count-pill">Loading catalog...</span>
+        </div>
+
+        <!-- Search, Filter & Sort Toolbar -->
+        <div class="toolbar-card">
+          <div class="toolbar-top">
+            <div class="search-box">
+              <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input
+                id="searchInput"
+                class="search-input"
+                type="search"
+                placeholder="Search tools, AI credits, Office, VPN, or keywords..."
+                aria-label="Search digital tools"
+              />
+              <button id="clearSearchBtn" class="search-clear" type="button" aria-label="Clear search">&times;</button>
+            </div>
+
+            <label id="inStockLabel" class="stock-toggle">
+              <input id="inStockCheckbox" type="checkbox" />
+              <span>In Stock Only</span>
+            </label>
+
+            <select id="sortSelect" class="sort-select" aria-label="Sort products">
+              <option value="featured">Sort: Featured</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="name_asc">Name: A to Z</option>
+            </select>
+          </div>
+
+          <div id="categoryTabs" class="filter-tabs" role="tablist" aria-label="Filter tools by category"></div>
+          <div id="activeChips" class="active-chips" aria-live="polite"></div>
+        </div>
+
+        <div id="toolsGrid" class="tools-grid"></div>
+
+        <div id="paginationBar" class="pagination-bar" style="display: none;">
+          <div id="paginationInfo" class="pagination-info"></div>
+          <div id="paginationControls" class="pagination-controls"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="workflow-section">
+      <div class="container">
+        <div class="workflow-grid">
+          <div class="workflow-card">
+            <div class="workflow-icon step-1" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <div class="workflow-step">Step 01</div>
+            <h3>Search &amp; Pick Your Tool</h3>
+            <p>Filter our catalog by category or live stock availability and inspect full specifications.</p>
+          </div>
+          <div class="workflow-card">
+            <div class="workflow-icon step-2" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+            </div>
+            <div class="workflow-step">Step 02</div>
+            <h3>Submit Order Details</h3>
+            <p>Click Buy Now and enter your name, Telegram or email contact, and any deployment notes.</p>
+          </div>
+          <div class="workflow-card">
+            <div class="workflow-icon step-3" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg>
+            </div>
+            <div class="workflow-step">Step 03</div>
+            <h3>Instant Telegram Alert</h3>
+            <p>Your order routes directly to our Telegram fulfillment bot, or you can open Telegram directly anytime.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>&copy; <span id="currentYear"></span> ToolDesk Digital Store. Built for high-speed remote teams.</span>
+      <div class="footer-right">
+        <span>Need custom team seats? Mention seat count in notes.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Product Details Modal -->
+  <div id="detailsModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="detailsTitle">Product Details</h3>
+          <p id="detailsSubtitle"></p>
+        </div>
+        <button id="closeDetailsBtn" class="modal-close" type="button" aria-label="Close details modal">&times;</button>
+      </div>
+      <div class="details-preview-wrap">
+        <img id="detailsPreviewImg" class="tool-jpg" src="/images/tool-default.jpg" alt="Selected tool artwork" />
+      </div>
+      <div class="order-summary">
+        <div>
+          <div id="detailsStockText" class="order-summary-name">In Stock</div>
+          <div id="detailsCycleText" class="order-summary-sub">Digital License</div>
+        </div>
+        <div id="detailsPriceText" class="order-summary-price">$0.00</div>
+      </div>
+      <div id="detailsDescription" class="details-body"></div>
+      <div class="modal-actions">
+        <button id="detailsBuyBtn" class="submit-btn" type="button">Buy Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Modal -->
+  <div id="orderModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalTitle">Complete Your Order</h3>
+          <p>Instant dispatch via Telegram Bot notification</p>
+        </div>
+        <button id="closeModalBtn" class="modal-close" type="button" aria-label="Close order modal">&times;</button>
+      </div>
+
+      <div class="order-summary">
+        <div class="order-summary-left">
+          <div class="order-summary-thumb">
+            <img id="orderPreviewImg" class="tool-jpg" src="/images/tool-default.jpg" alt="Selected tool thumbnail" />
+          </div>
+          <div>
+            <div id="selectedToolName" class="order-summary-name">Tool Name</div>
+            <div class="order-summary-sub">Digital License &amp; Setup Guide</div>
+          </div>
+        </div>
+        <div id="selectedToolPrice" class="order-summary-price">$0.00</div>
+      </div>
+
+      <div id="modalStatus" class="modal-status" role="status" aria-live="polite"></div>
+
+      <form id="orderForm">
+        <div class="form-group">
+          <label for="buyerName">Your Name *</label>
+          <input id="buyerName" name="buyerName" class="form-control" type="text" placeholder="Alex Rivera" required />
+        </div>
+
+        <div class="form-group">
+          <label for="buyerContact">Telegram @username or Email *</label>
+          <input id="buyerContact" name="buyerContact" class="form-control" type="text" placeholder="@alexrivera or alex@company.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="orderNotes">Notes (Optional)</label>
+          <textarea id="orderNotes" name="notes" class="form-control" placeholder="OS preference, account email, seat count, or special instructions..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button id="submitOrderBtn" class="submit-btn" type="submit">Submit Order Now</button>
+          <a id="telegramFallbackBtn" class="telegram-fallback-btn" href="https://t.me/share/url" target="_blank" rel="noopener noreferrer">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M9.993 15.674l-.4 5.62c.572 0 .82-.246 1.117-.54l2.68-2.56 5.554 4.066c1.018.562 1.736.266 2.01-.94l3.64-17.06.001-.001c.324-1.508-.544-2.098-1.536-1.729L1.584 10.64c-1.472.572-1.45 1.394-.25 1.766l5.442 1.698L19.42 6.18c.595-.394 1.136-.176.691.218L9.993 15.674z"/>
+            </svg>
+            Open Telegram Directly
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Log In / Sign Up) -->
+  <div id="authModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="authModalTitle">Customer Account</h3>
+          <p>Track orders and auto-fill checkout details</p>
+        </div>
+        <button id="closeAuthModalBtn" class="modal-close" type="button" aria-label="Close account modal">&times;</button>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="authTabLogin" class="auth-tab-btn active" type="button">Log In</button>
+        <button id="authTabSignup" class="auth-tab-btn" type="button">Sign Up</button>
+      </div>
+
+      <div id="authModalStatus" class="modal-status" role="status" aria-live="polite"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email *</label>
+          <input id="loginEmail" class="form-control" type="email" placeholder="alex@company.com" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password *</label>
+          <input id="loginPassword" class="form-control" type="password" placeholder="Enter your password" minlength="6" required />
+        </div>
+        <button id="loginSubmitBtn" class="submit-btn" type="submit">Log In</button>
+      </form>
+
+      <form id="signupForm" style="display: none;">
+        <div class="form-group">
+          <label for="signupName">Full Name *</label>
+          <input id="signupName" class="form-control" type="text" placeholder="Alex Rivera" required />
+        </div>
+        <div class="form-group">
+          <label for="signupEmail">Email *</label>
+          <input id="signupEmail" class="form-control" type="email" placeholder="alex@company.com" required />
+        </div>
+        <div class="form-group">
+          <label for="signupTelegram">Telegram @username (Optional)</label>
+          <input id="signupTelegram" class="form-control" type="text" placeholder="@alexrivera" />
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">Password * (min 6 characters)</label>
+          <input id="signupPassword" class="form-control" type="password" placeholder="Create a strong password" minlength="6" required />
+        </div>
+        <button id="signupSubmitBtn" class="submit-btn" type="submit">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- My Orders Modal -->
+  <div id="myOrdersModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="myOrdersTitle">
+    <div class="modal" style="max-width: 580px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="myOrdersTitle">My Orders</h3>
+          <p id="myOrdersSubtitle">Your recent ToolDesk purchases and statuses</p>
+        </div>
+        <button id="closeMyOrdersBtn" class="modal-close" type="button" aria-label="Close my orders modal">&times;</button>
+      </div>
+
+      <div id="myOrdersStatus" class="modal-status" role="status" aria-live="polite"></div>
+      <div id="myOrdersList" class="orders-list"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const TELEGRAM_HANDLE = 'tooldesk_support';
+      const PAGE_SIZE = 12;
+
+      const FALLBACK_TOOLS = [
+        {
+          id: 'deskpulse-pro',
+          name: 'DeskPulse Remote Pro',
+          category: 'remote',
+          icon: 'DP',
+          badge: 'Featured',
+          featured: true,
+          sellPrice: 28.80,
+          stock: 42,
+          inStock: true,
+          cycle: 'Annual License',
+          description: 'Sub-20ms remote desktop engine with 4K 60fps streaming, multi-monitor switching, and hardware acceleration.',
+          features: ['Up to 5 managed workstations', '4:4:4 true-color mode', 'End-to-end encrypted tunnel']
+        },
+        {
+          id: 'clipsync-bridge',
+          name: 'ClipSync Bridge',
+          category: 'productivity',
+          icon: 'CS',
+          badge: 'Popular',
+          featured: false,
+          sellPrice: 15.00,
+          stock: 85,
+          inStock: true,
+          cycle: 'Lifetime Key',
+          description: 'Instant cross-device clipboard, rich snippet history, and drag-and-drop LAN/WAN file transfer.',
+          features: ['Windows, macOS & Linux', 'Zero-knowledge encryption', '10GB direct file bursts']
+        },
+        {
+          id: 'tunnelguard-cli',
+          name: 'TunnelGuard CLI',
+          category: 'devtools',
+          icon: 'TG',
+          badge: 'Featured',
+          featured: true,
+          sellPrice: 18.00,
+          stock: 50,
+          inStock: true,
+          cycle: 'Annual License',
+          description: 'Expose local dev servers, databases, and SSH jump boxes behind NAT with deterministic custom subdomains.',
+          features: ['One-command TCP & HTTP tunnels', 'Mutual TLS & IP allowlists', 'Live request inspector TUI']
+        }
+      ];
+
+      const state = {
+        q: '',
+        category: 'all',
+        inStock: false,
+        sort: 'featured',
+        page: 1,
+        totalVisible: 0,
+        categories: [],
+        pagination: { page: 1, limit: PAGE_SIZE, total: 0, totalPages: 1 },
+        products: [],
+        offlineFallback: false
+      };
+
+      const promoBanner = document.getElementById('promoBanner');
+      const dismissPromoBtn = document.getElementById('dismissPromoBtn');
+      const toolsSection = document.getElementById('tools');
+      const toolsGrid = document.getElementById('toolsGrid');
+      const catalogCountPill = document.getElementById('catalogCountPill');
+      const heroCatalogCount = document.getElementById('heroCatalogCount');
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const inStockCheckbox = document.getElementById('inStockCheckbox');
+      const inStockLabel = document.getElementById('inStockLabel');
+      const sortSelect = document.getElementById('sortSelect');
+      const categoryTabs = document.getElementById('categoryTabs');
+      const activeChips = document.getElementById('activeChips');
+      const paginationBar = document.getElementById('paginationBar');
+      const paginationInfo = document.getElementById('paginationInfo');
+      const paginationControls = document.getElementById('paginationControls');
+
+      const detailsBackdrop = document.getElementById('detailsModalBackdrop');
+      const closeDetailsBtn = document.getElementById('closeDetailsBtn');
+      const detailsTitle = document.getElementById('detailsTitle');
+      const detailsSubtitle = document.getElementById('detailsSubtitle');
+      const detailsStockText = document.getElementById('detailsStockText');
+      const detailsCycleText = document.getElementById('detailsCycleText');
+      const detailsPriceText = document.getElementById('detailsPriceText');
+      const detailsDescription = document.getElementById('detailsDescription');
+      const detailsBuyBtn = document.getElementById('detailsBuyBtn');
+      const detailsPreviewImg = document.getElementById('detailsPreviewImg');
+
+      const modalBackdrop = document.getElementById('orderModalBackdrop');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const orderPreviewImg = document.getElementById('orderPreviewImg');
+      const selectedToolNameEl = document.getElementById('selectedToolName');
+      const selectedToolPriceEl = document.getElementById('selectedToolPrice');
+      const orderForm = document.getElementById('orderForm');
+      const buyerNameInput = document.getElementById('buyerName');
+      const buyerContactInput = document.getElementById('buyerContact');
+      const orderNotesInput = document.getElementById('orderNotes');
+      const submitOrderBtn = document.getElementById('submitOrderBtn');
+      const modalStatus = document.getElementById('modalStatus');
+      const telegramFallbackBtn = document.getElementById('telegramFallbackBtn');
+
+      const navAuthArea = document.getElementById('navAuthArea');
+      const authModalBackdrop = document.getElementById('authModalBackdrop');
+      const closeAuthModalBtn = document.getElementById('closeAuthModalBtn');
+      const authTabLogin = document.getElementById('authTabLogin');
+      const authTabSignup = document.getElementById('authTabSignup');
+      const authModalStatus = document.getElementById('authModalStatus');
+      const loginForm = document.getElementById('loginForm');
+      const loginEmailInput = document.getElementById('loginEmail');
+      const loginPasswordInput = document.getElementById('loginPassword');
+      const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+      const signupForm = document.getElementById('signupForm');
+      const signupNameInput = document.getElementById('signupName');
+      const signupEmailInput = document.getElementById('signupEmail');
+      const signupTelegramInput = document.getElementById('signupTelegram');
+      const signupPasswordInput = document.getElementById('signupPassword');
+      const signupSubmitBtn = document.getElementById('signupSubmitBtn');
+
+      const myOrdersModalBackdrop = document.getElementById('myOrdersModalBackdrop');
+      const closeMyOrdersBtn = document.getElementById('closeMyOrdersBtn');
+      const myOrdersStatus = document.getElementById('myOrdersStatus');
+      const myOrdersList = document.getElementById('myOrdersList');
+      const myOrdersSubtitle = document.getElementById('myOrdersSubtitle');
+
+      document.getElementById('currentYear').textContent = String(new Date().getFullYear());
+
+      let currentTool = null;
+      let detailsTool = null;
+      let searchDebounce = null;
+      let currentUser = null;
+
+      dismissPromoBtn.addEventListener('click', () => promoBanner.classList.add('hidden'));
+
+      function formatPrice(amount) {
+        const num = Number(amount);
+        return Number.isFinite(num) ? `$${num.toFixed(2)}` : '$0.00';
+      }
+
+      function escapeText(str) {
+        const div = document.createElement('div');
+        div.textContent = String(str ?? '');
+        return div.innerHTML;
+      }
+
+      function formatCategoryLabel(cat) {
+        const map = {
+          all: 'All Tools',
+          remote: 'Remote Control',
+          productivity: 'Productivity',
+          devtools: 'Dev Utilities'
+        };
+        if (map[cat]) return map[cat];
+        return cat.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      }
+
+      const BRAND_IMAGE_RULES = [
+        { keywords: ['cursor'], image: '/images/tool-cursor.jpg' },
+        { keywords: ['chatgpt', 'openai', 'gpt'], image: '/images/tool-chatgpt.jpg' },
+        { keywords: ['claude', 'anthropic'], image: '/images/tool-claude.jpg' },
+        { keywords: ['gemini'], image: '/images/tool-gemini.jpg' },
+        { keywords: ['grok', 'supergrok'], image: '/images/tool-grok.jpg' },
+        { keywords: ['perplexity'], image: '/images/tool-perplexity.jpg' },
+        { keywords: ['canva'], image: '/images/tool-canva.jpg' },
+        { keywords: ['capcut', 'filmora'], image: '/images/tool-capcut.jpg' },
+        { keywords: ['figma'], image: '/images/tool-figma.jpg' },
+        { keywords: ['adobe', 'photoshop', 'autodesk'], image: '/images/tool-adobe.jpg' },
+        { keywords: ['zoom'], image: '/images/tool-zoom.jpg' },
+        { keywords: ['microsoft', 'office', '365'], image: '/images/tool-microsoft.jpg' },
+        { keywords: ['google', 'youtube', 'drive'], image: '/images/tool-google.jpg' },
+        { keywords: ['elevenlabs'], image: '/images/tool-elevenlabs.jpg' },
+        { keywords: ['kling', 'veo', 'runway', 'sora', '[image]'], image: '/images/tool-kling.jpg' },
+        { keywords: ['notion', 'grammarly', 'quillbot'], image: '/images/tool-notion.jpg' },
+        { keywords: ['vpn', 'nord', 'express', 'surfshark', 'proxy', 'tunnel'], image: '/images/tool-vpn.jpg' },
+        { keywords: ['codex', 'github', 'copilot', 'windsurf', 'lovable', 'replit', 'api'], image: '/images/tool-codex.jpg' }
+      ];
+
+      function getToolImageSrc(tool) {
+        if (tool && typeof tool.customImage === 'string' && tool.customImage.trim()) {
+          return tool.customImage.trim();
+        }
+        const lower = String((tool && tool.name) || '').toLowerCase();
+        for (const rule of BRAND_IMAGE_RULES) {
+          if (rule.keywords.some((kw) => lower.includes(kw))) {
+            return rule.image;
+          }
+        }
+
+        const cat = String((tool && tool.category) || '').toLowerCase();
+        if (cat === 'devtools' || lower.includes('code') || lower.includes('dev')) {
+          return '/images/tool-ai-coding.jpg';
+        }
+        if (lower.includes('video') || lower.includes('screen') || lower.includes('design') || lower.includes('studio')) {
+          return '/images/tool-design-video.jpg';
+        }
+        if (cat === 'remote' || cat === 'productivity' || lower.includes('cloud') || lower.includes('remote') || lower.includes('desk')) {
+          return '/images/tool-accounts-cloud.jpg';
+        }
+        return '/images/tool-default.jpg';
+      }
+
+      function attachImageFallback(imgEl, thumbContainer) {
+        delete imgEl.dataset.fallbackTried;
+        imgEl.style.display = 'block';
+        if (thumbContainer) thumbContainer.classList.remove('is-fallback');
+
+        imgEl.onerror = function () {
+          if (!imgEl.dataset.fallbackTried && !imgEl.src.endsWith('/images/tool-default.jpg')) {
+            imgEl.dataset.fallbackTried = '1';
+            imgEl.src = '/images/tool-default.jpg';
+          } else {
+            imgEl.onerror = null;
+            imgEl.style.display = 'none';
+            if (thumbContainer) thumbContainer.classList.add('is-fallback');
+          }
+        };
+      }
+
+      function getBrandVisual(tool) {
+        const lower = String(tool.name || '').toLowerCase();
+        const cat = String(tool.category || '').toLowerCase();
+
+        if (lower.includes('office') || lower.includes('microsoft') || lower.includes('365') || lower.includes('canva') || lower.includes('adobe')) {
+          return {
+            theme: 'theme-amber',
+            svg: '<svg width="46" height="36" viewBox="0 0 46 36" fill="none" aria-hidden="true"><rect x="2" y="3" width="18" height="13" rx="3" fill="#f59e0b" fill-opacity="0.28" stroke="#d97706" stroke-width="1.5"/><rect x="24" y="3" width="20" height="13" rx="3" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/><rect x="2" y="20" width="42" height="13" rx="3" fill="#ffffff" stroke="#ea580c" stroke-opacity="0.5" stroke-width="1.5"/><path d="M8 26.5h18" stroke="#d97706" stroke-width="2" stroke-linecap="round"/></svg>'
+          };
+        }
+
+        if (cat === 'devtools' || lower.includes('cursor') || lower.includes('claude') || lower.includes('copilot') || lower.includes('api') || lower.includes('github') || lower.includes('codex')) {
+          return {
+            theme: 'theme-indigo',
+            svg: '<svg width="46" height="36" viewBox="0 0 46 36" fill="none" aria-hidden="true"><rect x="2" y="3" width="42" height="30" rx="6" fill="#4f46e5" fill-opacity="0.14" stroke="#4f46e5" stroke-width="1.5"/><path d="M10 14l5 4-5 4" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 22h9" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/><circle cx="35" cy="13" r="4" fill="#7c3aed" fill-opacity="0.3" stroke="#7c3aed" stroke-width="1.4"/></svg>'
+          };
+        }
+
+        if (cat === 'remote' || lower.includes('vpn') || lower.includes('rdp') || lower.includes('desk') || lower.includes('proxy') || lower.includes('tunnel')) {
+          return {
+            theme: 'theme-blue',
+            svg: '<svg width="46" height="36" viewBox="0 0 46 36" fill="none" aria-hidden="true"><rect x="3" y="4" width="28" height="20" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/><path d="M12 28h10M17 24v4" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round"/><circle cx="36" cy="21" r="8" fill="#3b82f6" fill-opacity="0.2" stroke="#2563eb" stroke-width="1.6"/><path d="M33 21l2 2 4-4" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          };
+        }
+
+        return {
+          theme: 'theme-teal',
+          svg: '<svg width="46" height="36" viewBox="0 0 46 36" fill="none" aria-hidden="true"><rect x="2" y="4" width="42" height="28" rx="6" fill="#0d9488" fill-opacity="0.12" stroke="#0d9488" stroke-width="1.5"/><path d="M24 10l-7 9h6l-2 7 8-10h-6l1-6Z" fill="#0d9488" fill-opacity="0.28" stroke="#0f766e" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+        };
+      }
+
+      function buildHighlights(tool) {
+        const defaultGeneric = ['Instant digital delivery', '24/7 automated dispatch'];
+        const hasCustomFeatures = Array.isArray(tool.features) && tool.features.length > 0 &&
+          !(tool.features.length === 2 && tool.features[0] === defaultGeneric[0] && tool.features[1] === defaultGeneric[1]);
+
+        if (hasCustomFeatures) {
+          return tool.features.slice(0, 3);
+        }
+
+        const lines = String(tool.description || '')
+          .split(/\r?\n/)
+          .map((line) => line.replace(/^[\s•\-*⚡🔥🛡️📦💻💎📋☁️⚠️📌]+/u, '').trim())
+          .filter((line) => line.length > 6 && !/^━+$/.test(line));
+
+        const picked = lines.slice(0, 2);
+        picked.push('Instant Telegram order dispatch');
+        return picked.slice(0, 3);
+      }
+
+      async function fetchCatalog(scrollToTop) {
+        const params = new URLSearchParams({
+          page: String(state.page),
+          limit: String(PAGE_SIZE),
+          sort: state.sort
+        });
+        if (state.q.trim()) params.set('q', state.q.trim());
+        if (state.category !== 'all') params.set('category', state.category);
+        if (state.inStock) params.set('inStock', 'true');
+
+        try {
+          const response = await fetch(`/api/products?${params.toString()}`);
+          if (!response.ok) throw new Error('API error');
+          const data = await response.json();
+
+          state.offlineFallback = false;
+          state.products = Array.isArray(data.products) ? data.products : [];
+          state.totalVisible = Number(data.totalVisible) || state.products.length;
+          state.categories = Array.isArray(data.categories) ? data.categories : [];
+          state.pagination = data.pagination || {
+            page: 1,
+            limit: PAGE_SIZE,
+            total: state.products.length,
+            totalPages: 1
+          };
+          state.page = state.pagination.page;
+        } catch (_err) {
+          state.offlineFallback = true;
+          applyLocalFallback();
+        }
+
+        renderCategoryTabs();
+        renderActiveChips();
+        renderProducts();
+        renderPagination();
+
+        if (scrollToTop) {
+          toolsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function applyLocalFallback() {
+        const q = state.q.trim().toLowerCase();
+        let filtered = FALLBACK_TOOLS.filter((item) => {
+          if (state.category !== 'all' && item.category !== state.category) return false;
+          if (state.inStock && !item.inStock) return false;
+          if (q && !item.name.toLowerCase().includes(q) && !item.description.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (state.sort === 'price_asc') filtered.sort((a, b) => a.sellPrice - b.sellPrice);
+        else if (state.sort === 'price_desc') filtered.sort((a, b) => b.sellPrice - a.sellPrice);
+        else if (state.sort === 'name_asc') filtered.sort((a, b) => a.name.localeCompare(b.name));
+
+        state.totalVisible = FALLBACK_TOOLS.length;
+        state.categories = [
+          { name: 'remote', count: 1 },
+          { name: 'productivity', count: 1 },
+          { name: 'devtools', count: 1 }
+        ];
+        state.pagination = { page: 1, limit: PAGE_SIZE, total: filtered.length, totalPages: 1 };
+        state.products = filtered;
+      }
+
+      function renderCategoryTabs() {
+        const tabs = [{ name: 'all', count: state.totalVisible }, ...state.categories];
+        categoryTabs.innerHTML = '';
+
+        tabs.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `filter-btn${state.category === cat.name ? ' active' : ''}`;
+          btn.innerHTML = `${escapeText(formatCategoryLabel(cat.name))} <span class="filter-count">${cat.count}</span>`;
+          btn.addEventListener('click', () => {
+            if (state.category === cat.name) return;
+            state.category = cat.name;
+            state.page = 1;
+            fetchCatalog(false);
+          });
+          categoryTabs.appendChild(btn);
+        });
+      }
+
+      function renderActiveChips() {
+        const chips = [];
+        if (state.q.trim()) {
+          chips.push({ label: `Search: "${state.q.trim()}"`, clear: () => { state.q = ''; searchInput.value = ''; clearSearchBtn.classList.remove('visible'); } });
+        }
+        if (state.category !== 'all') {
+          chips.push({ label: `Category: ${formatCategoryLabel(state.category)}`, clear: () => { state.category = 'all'; } });
+        }
+        if (state.inStock) {
+          chips.push({ label: 'In Stock Only', clear: () => { state.inStock = false; inStockCheckbox.checked = false; inStockLabel.classList.remove('active'); } });
+        }
+        if (state.sort !== 'featured') {
+          const sortText = sortSelect.options[sortSelect.selectedIndex]?.text || state.sort;
+          chips.push({ label: sortText, clear: () => { state.sort = 'featured'; sortSelect.value = 'featured'; } });
+        }
+
+        activeChips.innerHTML = '';
+        if (chips.length === 0) {
+          activeChips.classList.remove('visible');
+          return;
+        }
+
+        activeChips.classList.add('visible');
+        chips.forEach((chip) => {
+          const el = document.createElement('span');
+          el.className = 'chip';
+          el.innerHTML = `${escapeText(chip.label)} <button type="button" aria-label="Remove filter">&times;</button>`;
+          el.querySelector('button').addEventListener('click', () => {
+            chip.clear();
+            state.page = 1;
+            fetchCatalog(false);
+          });
+          activeChips.appendChild(el);
+        });
+
+        const clearAll = document.createElement('button');
+        clearAll.type = 'button';
+        clearAll.className = 'clear-all-btn';
+        clearAll.textContent = 'Clear all';
+        clearAll.addEventListener('click', resetAllFilters);
+        activeChips.appendChild(clearAll);
+      }
+
+      function resetAllFilters() {
+        state.q = '';
+        state.category = 'all';
+        state.inStock = false;
+        state.sort = 'featured';
+        state.page = 1;
+        searchInput.value = '';
+        clearSearchBtn.classList.remove('visible');
+        inStockCheckbox.checked = false;
+        inStockLabel.classList.remove('active');
+        sortSelect.value = 'featured';
+        fetchCatalog(false);
+      }
+
+      function renderProducts() {
+        const totalMatched = state.pagination.total;
+        catalogCountPill.textContent = `${totalMatched} matching tool${totalMatched === 1 ? '' : 's'}`;
+        if (state.totalVisible > 0) {
+          heroCatalogCount.textContent = `${state.totalVisible}+`;
+        }
+
+        toolsGrid.innerHTML = '';
+
+        if (state.products.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = `
+            <h3>No matching tools found</h3>
+            <p>Try clearing a filter or searching with another keyword.</p>
+            <button type="button" class="btn-primary">Clear All Filters</button>
+          `;
+          empty.querySelector('button').addEventListener('click', resetAllFilters);
+          toolsGrid.appendChild(empty);
+          return;
+        }
+
+        state.products.forEach((tool) => {
+          const card = document.createElement('article');
+          card.className = 'tool-card';
+
+          const inStock = Boolean(tool.inStock ?? (typeof tool.stock !== 'number' || tool.stock > 0));
+          const stockText = inStock ? `In Stock (${tool.stock})` : 'Out of Stock';
+          const highlightsHtml = buildHighlights(tool)
+            .map((h) => `<li><span>${escapeText(h)}</span></li>`)
+            .join('');
+
+          const badgeHtml = tool.featured || tool.hot
+            ? `<span class="tool-badge hot">${escapeText(tool.badge || 'Featured')}</span>`
+            : `<span class="tool-badge">${escapeText(tool.badge || 'Digital Key')}</span>`;
+
+          const visual = getBrandVisual(tool);
+          const imageSrc = getToolImageSrc(tool);
+          const catClass = ['remote', 'devtools', 'productivity'].includes(String(tool.category).toLowerCase())
+            ? `cat-${String(tool.category).toLowerCase()}`
+            : '';
+
+          card.innerHTML = `
+            <div>
+              <div class="tool-thumb ${visual.theme}">
+                <img class="tool-jpg" src="${escapeText(imageSrc)}" alt="${escapeText(tool.name)}" loading="lazy" />
+                <div class="tool-thumb-fallback">
+                  <div class="tool-thumb-left">
+                    <div class="tool-icon ${visual.theme}" aria-hidden="true">${escapeText(tool.icon || tool.name.slice(0, 2).toUpperCase())}</div>
+                  </div>
+                  <div class="tool-thumb-art">${visual.svg}</div>
+                </div>
+                <div class="tool-thumb-overlay">
+                  <span class="category-pill ${catClass}">${escapeText(formatCategoryLabel(tool.category))}</span>
+                </div>
+              </div>
+              <div class="tool-top-badges">
+                ${badgeHtml}
+                <span class="cycle-label">${escapeText(tool.cycle || 'Digital License')}</span>
+              </div>
+              <h3 title="${escapeText(tool.name)}">${escapeText(tool.name)}</h3>
+              <ul class="tool-highlights">${highlightsHtml}</ul>
+            </div>
+            <div>
+              <div class="stock-row">
+                <span class="stock-badge ${inStock ? 'in' : 'out'}">${escapeText(stockText)}</span>
+              </div>
+              <div class="tool-footer">
+                <span class="tool-price">${escapeText(formatPrice(tool.sellPrice))}</span>
+                <div class="card-actions">
+                  <button class="details-btn" type="button">Details</button>
+                  <button class="buy-btn" type="button" ${inStock ? '' : 'disabled'}>${inStock ? 'Buy Now' : 'Sold Out'}</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          attachImageFallback(card.querySelector('.tool-jpg'), card.querySelector('.tool-thumb'));
+          card.querySelector('.details-btn').addEventListener('click', () => openDetailsModal(tool));
+          if (inStock) {
+            card.querySelector('.buy-btn').addEventListener('click', () => openOrderModal(tool));
+          }
+          toolsGrid.appendChild(card);
+        });
+      }
+
+      function renderPagination() {
+        const { page, limit, total, totalPages } = state.pagination;
+        if (total === 0) {
+          paginationBar.style.display = 'none';
+          return;
+        }
+
+        paginationBar.style.display = 'flex';
+        const startItem = (page - 1) * limit + 1;
+        const endItem = Math.min(total, page * limit);
+        paginationInfo.textContent = `Showing ${startItem}–${endItem} of ${total} tools`;
+        paginationControls.innerHTML = '';
+
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'page-btn';
+        prevBtn.textContent = 'Previous';
+        prevBtn.disabled = page <= 1;
+        prevBtn.addEventListener('click', () => goToPage(page - 1));
+        paginationControls.appendChild(prevBtn);
+
+        const pagesToShow = getPageWindow(page, totalPages);
+        pagesToShow.forEach((p) => {
+          if (p === '...') {
+            const dots = document.createElement('span');
+            dots.className = 'page-ellipsis';
+            dots.textContent = '...';
+            paginationControls.appendChild(dots);
+            return;
+          }
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `page-btn${p === page ? ' active' : ''}`;
+          btn.textContent = String(p);
+          btn.addEventListener('click', () => goToPage(p));
+          paginationControls.appendChild(btn);
+        });
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'page-btn';
+        nextBtn.textContent = 'Next';
+        nextBtn.disabled = page >= totalPages;
+        nextBtn.addEventListener('click', () => goToPage(page + 1));
+        paginationControls.appendChild(nextBtn);
+      }
+
+      function getPageWindow(current, totalPages) {
+        if (totalPages <= 7) {
+          return Array.from({ length: totalPages }, (_, i) => i + 1);
+        }
+        const pages = [1];
+        if (current > 3) pages.push('...');
+        const start = Math.max(2, current - 1);
+        const end = Math.min(totalPages - 1, current + 1);
+        for (let i = start; i <= end; i += 1) pages.push(i);
+        if (current < totalPages - 2) pages.push('...');
+        pages.push(totalPages);
+        return pages;
+      }
+
+      function goToPage(targetPage) {
+        if (targetPage === state.page) return;
+        state.page = targetPage;
+        fetchCatalog(true);
+      }
+
+      searchInput.addEventListener('input', () => {
+        const val = searchInput.value;
+        clearSearchBtn.classList.toggle('visible', val.length > 0);
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(() => {
+          state.q = val;
+          state.page = 1;
+          fetchCatalog(false);
+        }, 200);
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        clearSearchBtn.classList.remove('visible');
+        state.q = '';
+        state.page = 1;
+        fetchCatalog(false);
+      });
+
+      inStockCheckbox.addEventListener('change', () => {
+        state.inStock = inStockCheckbox.checked;
+        inStockLabel.classList.toggle('active', state.inStock);
+        state.page = 1;
+        fetchCatalog(false);
+      });
+
+      sortSelect.addEventListener('change', () => {
+        state.sort = sortSelect.value;
+        state.page = 1;
+        fetchCatalog(false);
+      });
+
+      // Details Modal
+      function openDetailsModal(tool) {
+        detailsTool = tool;
+        const inStock = Boolean(tool.inStock ?? (typeof tool.stock !== 'number' || tool.stock > 0));
+        detailsPreviewImg.src = getToolImageSrc(tool);
+        detailsPreviewImg.alt = tool.name;
+        attachImageFallback(detailsPreviewImg, null);
+        detailsTitle.textContent = tool.name;
+        detailsSubtitle.textContent = `${formatCategoryLabel(tool.category)} • ${tool.badge || 'Digital Key'}`;
+        detailsStockText.textContent = inStock ? `In Stock (${tool.stock} available)` : 'Out of Stock';
+        detailsCycleText.textContent = tool.cycle || 'Digital License';
+        detailsPriceText.textContent = formatPrice(tool.sellPrice);
+        detailsDescription.textContent = tool.description || 'Instant digital utility license with 24/7 Telegram dispatch.';
+        detailsBuyBtn.disabled = !inStock;
+        detailsBuyBtn.textContent = inStock ? 'Buy Now' : 'Currently Out of Stock';
+        detailsBackdrop.classList.add('open');
+      }
+
+      function closeDetailsModal() {
+        detailsBackdrop.classList.remove('open');
+      }
+
+      closeDetailsBtn.addEventListener('click', closeDetailsModal);
+      detailsBackdrop.addEventListener('click', (e) => { if (e.target === detailsBackdrop) closeDetailsModal(); });
+      detailsBuyBtn.addEventListener('click', () => {
+        if (!detailsTool) return;
+        const selected = detailsTool;
+        closeDetailsModal();
+        openOrderModal(selected);
+      });
+
+      // Order Modal
+      function updateTelegramFallbackHref() {
+        if (!currentTool) return;
+        const displayPrice = formatPrice(currentTool.sellPrice);
+        const lines = [
+          'Hi ToolDesk! I would like to order:',
+          `Tool: ${currentTool.name}`,
+          `Price: ${displayPrice} (${currentTool.cycle || 'Digital License'})`,
+          `Name: ${buyerNameInput.value.trim() || 'N/A'}`,
+          `Contact: ${buyerContactInput.value.trim() || 'N/A'}`,
+          `Notes: ${orderNotesInput.value.trim() || 'None'}`
+        ];
+        telegramFallbackBtn.href = `https://t.me/${TELEGRAM_HANDLE}?text=${encodeURIComponent(lines.join('\n'))}`;
+      }
+
+      function setStatus(type, message) {
+        modalStatus.className = `modal-status ${type}`;
+        modalStatus.textContent = message;
+      }
+
+      function clearStatus() {
+        modalStatus.className = 'modal-status';
+        modalStatus.textContent = '';
+      }
+
+      function openOrderModal(tool) {
+        currentTool = tool;
+        orderPreviewImg.src = getToolImageSrc(tool);
+        orderPreviewImg.alt = tool.name;
+        attachImageFallback(orderPreviewImg, null);
+        selectedToolNameEl.textContent = tool.name;
+        selectedToolPriceEl.textContent = formatPrice(tool.sellPrice);
+        clearStatus();
+        if (currentUser) {
+          buyerNameInput.value = currentUser.name || '';
+          buyerContactInput.value = currentUser.telegramHandle || currentUser.email || '';
+        }
+        submitOrderBtn.disabled = false;
+        submitOrderBtn.textContent = 'Submit Order Now';
+        updateTelegramFallbackHref();
+        modalBackdrop.classList.add('open');
+        buyerNameInput.focus();
+      }
+
+      function closeOrderModal() {
+        modalBackdrop.classList.remove('open');
+      }
+
+      closeModalBtn.addEventListener('click', closeOrderModal);
+      modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeOrderModal(); });
+
+      // Auth & My Orders Logic
+      function renderNavAuth() {
+        navAuthArea.innerHTML = '';
+        if (currentUser) {
+          const pill = document.createElement('span');
+          pill.className = 'user-pill';
+          pill.textContent = currentUser.name;
+
+          const ordersBtn = document.createElement('button');
+          ordersBtn.type = 'button';
+          ordersBtn.className = 'nav-btn';
+          ordersBtn.textContent = 'My Orders';
+          ordersBtn.addEventListener('click', openMyOrdersModal);
+
+          const logoutBtn = document.createElement('button');
+          logoutBtn.type = 'button';
+          logoutBtn.className = 'nav-btn';
+          logoutBtn.textContent = 'Log Out';
+          logoutBtn.addEventListener('click', handleLogout);
+
+          navAuthArea.appendChild(pill);
+          navAuthArea.appendChild(ordersBtn);
+          navAuthArea.appendChild(logoutBtn);
+        } else {
+          const loginBtn = document.createElement('button');
+          loginBtn.type = 'button';
+          loginBtn.className = 'nav-btn';
+          loginBtn.textContent = 'Log In';
+          loginBtn.addEventListener('click', () => openAuthModal('login'));
+
+          const signupBtn = document.createElement('button');
+          signupBtn.type = 'button';
+          signupBtn.className = 'nav-btn nav-btn-primary';
+          signupBtn.textContent = 'Sign Up';
+          signupBtn.addEventListener('click', () => openAuthModal('signup'));
+
+          navAuthArea.appendChild(loginBtn);
+          navAuthArea.appendChild(signupBtn);
+        }
+      }
+
+      function setAuthStatus(type, msg) {
+        authModalStatus.className = `modal-status ${type}`;
+        authModalStatus.textContent = msg;
+      }
+
+      function clearAuthStatus() {
+        authModalStatus.className = 'modal-status';
+        authModalStatus.textContent = '';
+      }
+
+      function switchAuthTab(mode) {
+        clearAuthStatus();
+        const isLogin = mode === 'login';
+        authTabLogin.classList.toggle('active', isLogin);
+        authTabSignup.classList.toggle('active', !isLogin);
+        loginForm.style.display = isLogin ? 'block' : 'none';
+        signupForm.style.display = isLogin ? 'none' : 'block';
+      }
+
+      function openAuthModal(mode = 'login') {
+        switchAuthTab(mode);
+        authModalBackdrop.classList.add('open');
+        if (mode === 'login') loginEmailInput.focus();
+        else signupNameInput.focus();
+      }
+
+      function closeAuthModal() {
+        authModalBackdrop.classList.remove('open');
+      }
+
+      authTabLogin.addEventListener('click', () => switchAuthTab('login'));
+      authTabSignup.addEventListener('click', () => switchAuthTab('signup'));
+      closeAuthModalBtn.addEventListener('click', closeAuthModal);
+      authModalBackdrop.addEventListener('click', (e) => { if (e.target === authModalBackdrop) closeAuthModal(); });
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAuthStatus();
+        const email = loginEmailInput.value.trim();
+        const password = loginPasswordInput.value;
+        if (!email || password.length < 6) {
+          setAuthStatus('error', 'Please enter a valid email and a password of at least 6 characters.');
+          return;
+        }
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = 'Logging in...';
+        try {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || 'Invalid login credentials.');
+          currentUser = data.user;
+          renderNavAuth();
+          loginForm.reset();
+          setAuthStatus('success', `Welcome back, ${currentUser.name}!`);
+          setTimeout(closeAuthModal, 600);
+        } catch (err) {
+          setAuthStatus('error', err.message);
+        } finally {
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.textContent = 'Log In';
+        }
+      });
+
+      signupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAuthStatus();
+        const name = signupNameInput.value.trim();
+        const email = signupEmailInput.value.trim();
+        const telegramHandle = signupTelegramInput.value.trim();
+        const password = signupPasswordInput.value;
+
+        if (!name || !email || password.length < 6) {
+          setAuthStatus('error', 'Name, valid email, and password (min 6 characters) are required.');
+          return;
+        }
+        signupSubmitBtn.disabled = true;
+        signupSubmitBtn.textContent = 'Creating account...';
+        try {
+          const res = await fetch('/api/auth/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, telegramHandle, password })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || 'Could not create account.');
+          currentUser = data.user;
+          renderNavAuth();
+          signupForm.reset();
+          setAuthStatus('success', `Account created! Signed in as ${currentUser.name}.`);
+          setTimeout(closeAuthModal, 600);
+        } catch (err) {
+          setAuthStatus('error', err.message);
+        } finally {
+          signupSubmitBtn.disabled = false;
+          signupSubmitBtn.textContent = 'Create Account';
+        }
+      });
+
+      async function handleLogout() {
+        try {
+          await fetch('/api/auth/logout', { method: 'POST' });
+        } finally {
+          currentUser = null;
+          renderNavAuth();
+        }
+      }
+
+      async function loadCurrentSession() {
+        try {
+          const res = await fetch('/api/auth/me');
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.authenticated && data.user) {
+            currentUser = data.user;
+          }
+        } catch (_err) {
+          // Keep guest state if offline
+        }
+        renderNavAuth();
+      }
+
+      function getOrderPillClass(status) {
+        const up = String(status || '').toUpperCase();
+        if (up === 'FULFILLED') return 'ok';
+        if (up === 'SUPPLIER_FAILED' || up === 'CANCELLED') return 'bad';
+        if (up === 'NOTIFIED') return 'info';
+        return 'warn';
+      }
+
+      async function openMyOrdersModal() {
+        myOrdersModalBackdrop.classList.add('open');
+        myOrdersStatus.className = 'modal-status';
+        myOrdersStatus.textContent = '';
+        myOrdersSubtitle.textContent = currentUser ? `Orders for ${currentUser.email}` : 'Your recent orders';
+        myOrdersList.innerHTML = '<p style="color:var(--text-secondary);font-size:0.9rem;">Loading your orders...</p>';
+
+        try {
+          const res = await fetch('/api/my-orders');
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || 'Could not load orders.');
+          const orders = Array.isArray(data.orders) ? data.orders : [];
+
+          if (orders.length === 0) {
+            myOrdersList.innerHTML = '<p style="color:var(--text-secondary);font-size:0.92rem;">You have not placed any orders yet.</p>';
+            return;
+          }
+
+          myOrdersList.innerHTML = '';
+          orders.forEach((o) => {
+            const card = document.createElement('div');
+            card.className = 'order-item-card';
+            const dateLabel = o.createdAt ? new Date(o.createdAt).toLocaleString() : '';
+            const statusUp = String(o.status || 'PENDING').toUpperCase();
+            card.innerHTML = `
+              <div class="order-item-top">
+                <span class="order-id-code">${escapeText(o.orderId)}</span>
+                <span class="order-status-pill ${getOrderPillClass(statusUp)}">${escapeText(statusUp)}</span>
+              </div>
+              <div class="order-item-title">${escapeText(o.toolName)}</div>
+              <div class="order-item-meta">
+                <span>${escapeText(dateLabel)}</span>
+                <span class="order-item-price">${escapeText(formatPrice(o.sellPrice))}</span>
+              </div>
+            `;
+            myOrdersList.appendChild(card);
+          });
+        } catch (err) {
+          myOrdersList.innerHTML = '';
+          myOrdersStatus.className = 'modal-status error';
+          myOrdersStatus.textContent = err.message;
+        }
+      }
+
+      function closeMyOrdersModal() {
+        myOrdersModalBackdrop.classList.remove('open');
+      }
+
+      closeMyOrdersBtn.addEventListener('click', closeMyOrdersModal);
+      myOrdersModalBackdrop.addEventListener('click', (e) => { if (e.target === myOrdersModalBackdrop) closeMyOrdersModal(); });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (modalBackdrop.classList.contains('open')) closeOrderModal();
+          if (detailsBackdrop.classList.contains('open')) closeDetailsModal();
+          if (authModalBackdrop.classList.contains('open')) closeAuthModal();
+          if (myOrdersModalBackdrop.classList.contains('open')) closeMyOrdersModal();
+        }
+      });
+
+      [buyerNameInput, buyerContactInput, orderNotesInput].forEach((input) => {
+        input.addEventListener('input', updateTelegramFallbackHref);
+      });
+
+      orderForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!currentTool) return;
+
+        const payload = {
+          productId: currentTool.id,
+          toolName: currentTool.name,
+          price: currentTool.sellPrice,
+          buyerName: buyerNameInput.value.trim(),
+          buyerContact: buyerContactInput.value.trim(),
+          notes: orderNotesInput.value.trim()
+        };
+
+        if (!payload.buyerName || !payload.buyerContact) {
+          setStatus('error', 'Please fill in your name and contact details.');
+          return;
+        }
+
+        clearStatus();
+        submitOrderBtn.disabled = true;
+        submitOrderBtn.textContent = 'Sending Order...';
+
+        try {
+          const response = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || !data.ok) {
+            throw new Error(data.error || 'Could not submit order. Please try opening Telegram directly.');
+          }
+
+          const orderLabel = data.orderId ? ` (${data.orderId})` : '';
+          setStatus('success', `Order confirmed${orderLabel}! Our 24/7 fulfillment desk received it and will reach out shortly.`);
+          orderForm.reset();
+          updateTelegramFallbackHref();
+          fetchCatalog(false);
+        } catch (error) {
+          setStatus('error', `${error.message} You can also click "Open Telegram Directly" below.`);
+        } finally {
+          submitOrderBtn.disabled = false;
+          submitOrderBtn.textContent = 'Submit Order Now';
+        }
+      });
+
+      renderNavAuth();
+      loadCurrentSession();
+      fetchCatalog(false);
+    })();
+  </script>
+</body>
+</html>
