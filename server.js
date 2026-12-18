@@ -1,5 +1,5 @@
-import express from "express";
-import crypto from "crypto";
+const express = require("express");
+const crypto = require("crypto");
 
 const app = express();
 app.use(express.json());
@@ -14,7 +14,6 @@ const ADMIN_SYNC_KEY = process.env.ADMIN_SYNC_KEY || "";
 const ordersByRef = new Map();
 const orders = [];
 
-// Sample / synced catalog fallback if no upstream product sync is attached
 let products = [
   {
     id: "cursor-ultra-50x",
